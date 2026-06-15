@@ -1,0 +1,34 @@
+# MySQL for TaskMaster Flow. Credentials match .env.example.
+#   docker compose up -d        # start MySQL (+ Adminer on http://localhost:8788)
+#   php artisan migrate --seed   # build the schema and seed demo data
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: taskmaster_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: taskmaster_flow
+      MYSQL_USER: taskmaster
+      MYSQL_PASSWORD: taskmaster
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - taskmaster_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ptaskmaster"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  adminer:
+    image: adminer:latest
+    container_name: taskmaster_adminer
+    restart: unless-stopped
+    ports:
+      - "8788:8080"
+    depends_on:
+      - mysql
+
+volumes:
+  taskmaster_mysql:
